@@ -1,0 +1,43 @@
+import type { Product, Seed } from "./types";
+import { withBase } from "./base";
+import seedJson from "../../data/seed.json";
+
+// 정적 사이트용 저장소: 시드(읽기 전용) + 이 탭에서 등록한 상품(sessionStorage, 탭을 닫으면 사라짐).
+// 나중에 Supabase로 바꿀 때는 이 파일의 함수만 교체하면 됩니다.
+const seed = seedJson as unknown as Seed;
+const KEY = "usedmarket-runtime";
+let enabled = false; // 하이드레이션 이후에만 true (서버/클라이언트 첫 렌더를 같게 유지)
+
+export function enableRuntime() { enabled = true; }
+function readRuntime(): Product[] {
+  if (!enabled || typeof window === "undefined") return [];
+  try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; }
+}
+function writeRuntime(v: Product[]) { sessionStorage.setItem(KEY, JSON.stringify(v)); }
+
+export function getSeed() { return seed; }
+export function allProducts(): Product[] {
+  return [...readRuntime(), ...seed.products]
+    .map((p) => ({ ...p, images: p.images.map((i) => (i.startsWith("data:") ? i : withBase(i))) }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+export function getProduct(id: string) { return allProducts().find((p) => p.id === id) ?? null; }
+export function getSeller(id: string) { return seed.sellers.find((s) => s.id === id) ?? null; }
+export function getModel(id: string | null | undefined) { return seed.models.find((m) => m.id === id) ?? null; }
+export function addProduct(p: Omit<Product, "id" | "created_at">): Product {
+  const created: Product = { ...p, id: "u" + Date.now().toString(36), created_at: new Date().toISOString().slice(0, 19) };
+  writeRuntime([created, ...readRuntime()]);
+  return created;
+}
+export function updateStatus(id: string, status: string) {
+  const rt = readRuntime();
+  const i = rt.findIndex((p) => p.id === id);
+  if (i < 0) return false;
+  rt[i].status = status;
+  writeRuntime(rt);
+  return true;
+}
+export function myListingsToday() {
+  const today = new Date().toISOString().slice(0, 10);
+  return readRuntime().filter((p) => p.created_at.startsWith(today)).length;
+}
