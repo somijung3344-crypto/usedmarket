@@ -9,6 +9,7 @@ import { recommend } from "@/lib/pricing";
 import { updateStatus } from "@/lib/store";
 import { useRuntime } from "@/lib/useRuntime";
 import { useQuery } from "@/lib/useQuery";
+import { BuyChatButtons } from "@/components/BuyChatButtons";
 
 export default function ProductPage() {
   return <Suspense fallback={null}><Product /></Suspense>;
@@ -59,6 +60,8 @@ function Product() {
             <p className="whitespace-pre-line leading-relaxed">{p.description || "설명이 없습니다."}</p>
           </div>
 
+          {p.seller_id !== "me" && <BuyChatButtons id={p.id} disabled={p.status === "sold"} />}
+
           {rec?.model && rec.mid > 0 && (
             <div className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-orange-100">
               <p className="font-bold">💡 AI 시세 판단</p>
@@ -80,7 +83,6 @@ function Product() {
               </div>
             </div>
           )}
-          <p className="text-xs text-neutral-400">채팅 기능은 다음 단계에서 추가됩니다.</p>
         </div>
       </div>
 
