@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { getProduct, getSeller, updateStatus } from "@/lib/store";
 import { CONDITIONS, formatPrice } from "@/lib/constants";
+import { useUser, getProfile, addOrder } from "@/lib/auth";
 import { useRuntime } from "@/lib/useRuntime";
 import { useQuery } from "@/lib/useQuery";
 
@@ -20,6 +21,8 @@ function Checkout() {
   const [done, setDone] = useState(false);
   const [f, setF] = useState({ name: "", phone: "", method: "meet", address: "", pay: "safe" });
   const [err, setErr] = useState("");
+  const { user } = useUser();
+  const prof = user ? getProfile(user.email) : null;
 
   if (!p) return <p className="py-20 text-center text-neutral-500">상품을 찾을 수 없어요. <Link href="/" className="text-brand underline">홈으로</Link></p>;
   const seller = getSeller(p.seller_id);
@@ -28,8 +31,9 @@ function Checkout() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!f.name.trim() || !f.phone.trim()) return setErr("이름과 연락처를 입력해 주세요.");
-    if (f.method === "delivery" && !f.address.trim()) return setErr("배송 주소를 입력해 주세요.");
+    if (f.method !== "meet" && !f.address.trim()) return setErr(f.method === "cvs" ? "수령할 편의점을 입력해 주세요." : "배송 주소를 입력해 주세요.");
     updateStatus(p!.id, "sold");
+    addOrder({ role: "buy", productId: p!.id, title: p!.title, price: p!.price });
     setDone(true);
   }
 
@@ -59,9 +63,19 @@ function Checkout() {
           <select value={f.method} onChange={(e) => set("method", e.target.value)} className={cls}>
             <option value="meet">직거래 ({p.region || "지역 협의"})</option>
             <option value="delivery">택배 거래</option>
+            <option value="cvs">편의점 택배 (반값택배)</option>
           </select>
         </div>
-        {f.method === "delivery" && <div><label className="mb-1 block text-sm font-medium">배송 주소</label><input value={f.address} onChange={(e) => set("address", e.target.value)} className={cls} /></div>}
+        {f.method !== "meet" && <div><label className="mb-1 block text-sm font-medium">{f.method === "cvs" ? "수령 편의점" : "배송 주소"}</label><input value={f.address} onChange={(e) => set("address", e.target.value)} className={cls} />
+          {user ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(f.method === "cvs" ? (prof?.stores ?? []).map((x) => ({ id: x.id, label: x.label, v: `${x.brand} ${x.branch}` })) : (prof?.regions ?? []).map((x) => ({ id: x.id, label: x.label, v: x.value }))).map((x) => (
+                <button type="button" key={x.id} onClick={() => set("address", x.v)} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">📥 {x.label} 불러오기</button>
+              ))}
+              <Link href="/mypage" className="text-xs text-neutral-400 underline">마이페이지에서 {f.method === "cvs" ? "편의점" : "지역"} 등록</Link>
+            </div>
+          ) : <p className="mt-1 text-xs text-neutral-400"><Link href="/login" className="underline">로그인</Link>하면 저장한 {f.method === "cvs" ? "편의점" : "지역"}을 불러올 수 있어요.</p>}
+        </div>}
         <div>
           <label className="mb-1 block text-sm font-medium">결제 방법</label>
           <select value={f.pay} onChange={(e) => set("pay", e.target.value)} className={cls}>

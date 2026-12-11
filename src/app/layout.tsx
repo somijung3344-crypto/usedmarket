@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { AuthNav } from "@/components/AuthNav";
 
 export const metadata: Metadata = {
   title: "usedmarket | AI 중고거래",
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-neutral-900">{n.label}</Link>)}
             </nav>
             <div className="ml-auto flex items-center gap-3 text-sm">
-              <span className="hidden rounded-full bg-neutral-100 px-3 py-1 text-xs text-neutral-500 md:inline">데모 모드 · 로그인은 추후 연결</span>
+              <AuthNav />
               <Link href="/products/new" className="rounded-full bg-brand px-4 py-2 font-semibold text-white">판매하기</Link>
             </div>
           </div>

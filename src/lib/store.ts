@@ -1,5 +1,6 @@
 import type { Product, Seed } from "./types";
 import { withBase } from "./base";
+import { addOrder } from "./auth";
 import seedJson from "../../data/seed.json";
 
 // 정적 사이트용 저장소: 시드(읽기 전용) + 이 탭에서 등록한 상품(sessionStorage, 탭을 닫으면 사라짐).
@@ -34,6 +35,7 @@ export function updateStatus(id: string, status: string) {
   const i = rt.findIndex((p) => p.id === id);
   if (i < 0) return false;
   rt[i].status = status;
+  if (status === "sold") addOrder({ role: "sell", productId: rt[i].id, title: rt[i].title, price: rt[i].price });
   writeRuntime(rt);
   return true;
 }
