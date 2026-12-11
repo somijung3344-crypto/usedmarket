@@ -8,6 +8,7 @@ import { riskForProduct } from "@/lib/risk";
 import { useRuntime } from "@/lib/useRuntime";
 import { useQuery } from "@/lib/useQuery";
 import { RiskBadge } from "@/components/RiskBadge";
+import { Shortcuts } from "@/components/Shortcuts";
 
 export default function HomePage() {
   return <Suspense fallback={null}><Home /></Suspense>;
@@ -35,6 +36,8 @@ function Home() {
           <Link href="/market" className="rounded-full bg-white/20 px-4 py-2 font-semibold">📈 시세 분석</Link>
         </div>
       </section>
+
+      <Shortcuts />
 
       <form className="flex flex-col gap-2 sm:flex-row">
         <input name="q" defaultValue={searchParams.q ?? ""} placeholder="찾고 싶은 물건을 검색해 보세요"
