@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 const NAV = [
   { href: "/market", label: "시세 분석" },
   { href: "/search", label: "사진으로 찾기" },
+  { href: "/auction", label: "경매" },
   { href: "/admin/risk", label: "위험 모니터링" },
 ];
 
