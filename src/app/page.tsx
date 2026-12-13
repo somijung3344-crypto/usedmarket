@@ -29,7 +29,7 @@ function Home() {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl bg-gradient-to-r from-brand to-orange-400 p-6 text-white sm:p-8">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">AI가 시세를 알려 주는 중고거래</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">AI와 통계를 활용한 중고거래</h1>
         <p className="mt-2 text-sm text-orange-50">적정가 추천 · 사진으로 비슷한 상품 찾기 · 사기 위험 알림 · 시세 그래프</p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <Link href="/search" className="rounded-full bg-white px-4 py-2 font-semibold text-brand">📷 사진으로 찾기</Link>
