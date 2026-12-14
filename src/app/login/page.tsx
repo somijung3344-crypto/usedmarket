@@ -13,9 +13,12 @@ export default function LoginPage() {
   const [err, setErr] = useState<string | null>(null);
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }));
 
-  function submit(e: React.FormEvent) {
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const r = mode === "login" ? login(f.email, f.password) : signup(f.email, f.password, f.nickname);
+    setBusy(true); setErr(null);
+    const r = mode === "login" ? await login(f.email, f.password) : await signup(f.email, f.password, f.nickname);
+    setBusy(false);
     if (r) return setErr(r);
     router.push("/mypage");
   }
@@ -31,8 +34,8 @@ export default function LoginPage() {
       {mode === "signup" && <div><label className="mb-1 block text-sm font-medium">닉네임</label><input value={f.nickname} onChange={(e) => set("nickname", e.target.value)} className={cls} /></div>}
       <div><label className="mb-1 block text-sm font-medium">비밀번호</label><input type="password" value={f.password} onChange={(e) => set("password", e.target.value)} className={cls} /></div>
       {err && <p className="text-sm text-red-600">{err}</p>}
-      <button className="w-full rounded-lg bg-brand py-3 font-semibold text-white">{mode === "login" ? "로그인" : "가입하기"}</button>
-      <p className="text-xs text-neutral-400">데모 단계라 계정은 이 브라우저에만 저장돼요. 실제 회원 가입은 Supabase 연결 후 적용돼요.</p>
+      <button disabled={busy} className="w-full rounded-lg bg-brand py-3 font-semibold text-white disabled:opacity-60">{busy ? "처리 중..." : mode === "login" ? "로그인" : "가입하기"}</button>
+      <p className="text-xs text-neutral-400">계정은 Supabase에 안전하게 저장돼요. 이메일 인증 없이 바로 가입돼요.</p>
     </form>
   );
 }
