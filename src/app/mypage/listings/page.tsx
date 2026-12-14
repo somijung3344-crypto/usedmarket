@@ -77,14 +77,14 @@ export default function MyListings() {
                     {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                   <button onClick={() => { setEditId(p.id); setF({ title: p.title, price: String(p.price), description: p.description }); }} className="rounded-lg border px-3 py-1.5">수정</button>
-                  <button onClick={() => { if (confirm("이 게시글을 삭제할까요?")) { deleteProduct(p.id); refresh(); } }} className="rounded-lg border border-red-200 px-3 py-1.5 text-red-600">삭제</button>
+                  <button onClick={async () => { if (confirm("이 게시글을 삭제할까요?")) { await deleteProduct(p.id); refresh(); } }} className="rounded-lg border border-red-200 px-3 py-1.5 text-red-600">삭제</button>
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-      <p className="text-xs text-neutral-400">데모: 이 탭에서 등록한 글만 보여요. Supabase 연결 후에는 내 계정으로 올린 글이 모두 모아져요.</p>
+      <p className="text-xs text-neutral-400">내 계정으로 올린 글이 모두 모여요. 수정·삭제·상태 변경은 바로 저장돼요.</p>
     </div>
   );
 }

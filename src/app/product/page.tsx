@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { allProducts, getProduct, getSeller, getModel } from "@/lib/store";
+import { allProducts, getProduct, getSeller, getModel, isMine } from "@/lib/store";
 import { CONDITIONS, STATUS_LABEL, formatPrice } from "@/lib/constants";
 import { riskForProduct } from "@/lib/risk";
 import { recommend } from "@/lib/pricing";
@@ -20,7 +20,7 @@ function Product() {
   const refresh = useRuntime();
   const { id } = useQuery();
   const p = id ? getProduct(id) : null;
-  if (!p) return <p className="py-20 text-center text-neutral-500">상품을 찾을 수 없어요. (등록한 상품은 이 탭에서만 보여요.) <Link href="/" className="text-brand underline">홈으로</Link></p>;
+  if (!p) return <p className="py-20 text-center text-neutral-500">상품을 찾을 수 없어요. <Link href="/" className="text-brand underline">홈으로</Link></p>;
   const seller = getSeller(p.seller_id);
   const model = getModel(p.model_id);
   const risk = riskForProduct(p.id);
@@ -64,7 +64,7 @@ function Product() {
             <p className="whitespace-pre-line leading-relaxed">{p.description || "설명이 없습니다."}</p>
           </div>
 
-          {p.seller_id !== "me" && <BuyChatButtons id={p.id} disabled={p.status === "sold"} />}
+          {!isMine(p) && <BuyChatButtons id={p.id} disabled={p.status === "sold"} />}
 
           {rec?.model && rec.mid > 0 && (
             <div className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-orange-100">
@@ -75,7 +75,7 @@ function Product() {
             </div>
           )}
 
-          {p.seller_id === "me" && (
+          {isMine(p) && (
             <div className="rounded-2xl bg-white p-5 shadow-sm">
               <p className="mb-2 text-sm font-medium">내 상품 관리</p>
               <div className="flex gap-2">

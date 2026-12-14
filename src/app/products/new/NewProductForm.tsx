@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { addProduct, getSeller, myListingsToday } from "@/lib/store";
+import { addProduct, getMe } from "@/lib/store";
+import { useUser } from "@/lib/auth";
 import { matchModel, recommend } from "@/lib/pricing";
 import { assessRisk } from "@/lib/risk";
 import { useRuntime } from "@/lib/useRuntime";
@@ -21,8 +22,8 @@ function Submit({ pending }: { pending: boolean }) {
   return <button disabled={pending} className="w-full rounded-lg bg-brand py-3 font-semibold text-white disabled:opacity-60">{pending ? "등록 중..." : "등록하기"}</button>;
 }
 
-// 사진을 640px JPEG data URL로 줄여 sessionStorage에 담습니다.
-function toDataUrl(file: File): Promise<string> {
+// 사진을 640px JPEG 로 줄여 업로드용 Blob 으로 만듭니다.
+function toBlob(file: File): Promise<Blob | null> {
   return new Promise((resolve) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -32,15 +33,16 @@ function toDataUrl(file: File): Promise<string> {
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.8));
+      c.toBlob((b) => resolve(b), "image/jpeg", 0.8);
     };
-    img.onerror = () => resolve("");
+    img.onerror = () => resolve(null);
     img.src = url;
   });
 }
 
 export default function NewProductForm({ categories, conditions }: { categories: string[]; conditions: Record<string, string> }) {
   useRuntime();
+  const { ready, user } = useUser();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -52,19 +54,19 @@ export default function NewProductForm({ categories, conditions }: { categories:
     if (title.length < 2) return setError("제목은 2자 이상 입력해 주세요.");
     if (!Number.isInteger(price) || price < 0) return setError("가격을 올바르게 입력해 주세요.");
     setPending(true); setError(null);
-    const images: string[] = [];
+    const blobs: Blob[] = [];
     for (const file of (fd.getAll("images") as File[]).slice(0, 5)) {
-      if (file && file.size > 0 && file.type.startsWith("image/")) { const u = await toDataUrl(file); if (u) images.push(u); }
+      if (file && file.size > 0 && file.type.startsWith("image/")) { const b = await toBlob(file); if (b) blobs.push(b); }
     }
     try {
-      const p = addProduct({
+      const p = await addProduct({
         title, price, category: f.category, condition: f.condition, region: String(fd.get("region") ?? "").trim(),
-        description: f.description.trim(), status: "available", seller_id: "me", images,
+        description: f.description.trim(), status: "available",
         model_id: matchModel(title, f.category)?.id ?? null,
-      });
+      }, blobs);
       router.push(`/product/?id=${p.id}`);
-    } catch {
-      setPending(false); setError("저장 공간이 부족해요. 사진을 줄여서 다시 시도해 주세요.");
+    } catch (e) {
+      setPending(false); setError(e instanceof Error ? e.message : "등록 중 오류가 발생했어요.");
     }
   }
   const [f, setF] = useState({ title: "", category: categories[0], condition: "like_new", price: "", description: "" });
@@ -82,14 +84,21 @@ export default function NewProductForm({ categories, conditions }: { categories:
   useEffect(() => {
     if (f.title.trim().length < 2) { setRisk(null); return; }
     const t = setTimeout(() => {
-      const me = getSeller("me");
+      const me = getMe();
       setRisk(assessRisk({
         title: f.title, description: f.description, price: Number(f.price) || 0, category: f.category, condition: f.condition,
-        seller: me ? { joined_days_ago: me.joined_days_ago, listings_today: myListingsToday() } : null, imageCount: imgCount,
+        seller: me ? { joined_days_ago: me.joined_days_ago, listings_today: me.listings_today } : null, imageCount: imgCount,
       }));
     }, 450);
     return () => clearTimeout(t);
   }, [f, imgCount]);
+
+  if (ready && !user) return (
+    <div className="mx-auto max-w-md space-y-3 rounded-2xl bg-white p-8 text-center shadow-sm">
+      <p className="text-3xl">🔒</p><p className="font-semibold">상품을 올리려면 로그인이 필요해요.</p>
+      <Link href="/login" className="block rounded-lg bg-brand py-2.5 font-semibold text-white">로그인 / 회원가입</Link>
+    </div>
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
