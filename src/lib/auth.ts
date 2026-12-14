@@ -8,7 +8,7 @@ export type User = { id: string; email: string; nickname: string };
 export type Account = { id: string; bank: string; number: string; holder: string };
 export type Place = { id: string; label: string; value: string };
 export type Store = { id: string; label: string; brand: string; branch: string };
-export type Profile = { accounts: Account[]; regions: Place[]; stores: Store[] };
+export type Profile = { accounts: Account[]; regions: Place[]; stores: Store[]; contact?: { name: string; phone: string } };
 export type Order = { id: string; role: "buy" | "sell"; productId: string; title: string; price: number; at: number };
 
 const S = "um:user";
@@ -27,7 +27,7 @@ export const currentUser = (): User | null => (typeof window === "undefined" ? n
 async function sync(id: string, email: string, nickname: string) {
   localStorage.setItem(S, JSON.stringify({ id, email, nickname }));
   const [s, o] = await Promise.all([
-    supabase.from("user_settings").select("accounts,regions,stores").eq("user_id", id).maybeSingle(),
+    supabase.from("user_settings").select("accounts,regions,stores,contact").eq("user_id", id).maybeSingle(),
     supabase.from("orders").select("id,role,product_id,title,price,created_at").eq("user_id", id).order("created_at", { ascending: false }),
   ]);
   if (s.data) localStorage.setItem(`um:profile:${email}`, JSON.stringify(s.data));

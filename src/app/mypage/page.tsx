@@ -18,12 +18,14 @@ export default function MyPage() {
   const router = useRouter();
   const [p, setP] = useState<Profile>({ accounts: [], regions: [], stores: [] });
   const [tab, setTab] = useState<"buy" | "sell">("buy");
+  const [ct, setCt] = useState({ name: "", phone: "" });
+  const [saved, setSaved] = useState(false);
   const [acc, setAcc] = useState({ bank: BANKS[0], number: "", holder: "" });
   const [reg, setReg] = useState({ label: "", value: "" });
   const [st, setSt] = useState({ label: "", brand: BRANDS[0], branch: "" });
 
   useEffect(() => { if (ready && !user) router.replace("/login"); }, [ready, user, router]);
-  useEffect(() => { if (user) setP(getProfile(user.email)); }, [user]);
+  useEffect(() => { if (user) { const pr = getProfile(user.email); setP(pr); setCt(pr.contact ?? { name: "", phone: "" }); } }, [user]);
   if (!ready || !user) return <p className="py-20 text-center text-neutral-500">로그인이 필요한 페이지예요...</p>;
 
   const update = (np: Profile) => { setP(np); saveProfile(user.email, np); };
@@ -56,6 +58,15 @@ export default function MyPage() {
               </ul>
             </div>
           ))}
+      </Card>
+
+      <Card title="📇 구매자 기본 정보">
+        <p className="text-xs text-neutral-500">구매하기 화면에서 "불러오기" 버튼으로 한 번에 채울 수 있어요.</p>
+        <div className="flex flex-wrap gap-2">
+          <input placeholder="이름" value={ct.name} onChange={(e) => { setCt({ ...ct, name: e.target.value }); setSaved(false); }} className={`${cls} w-32`} />
+          <input placeholder="연락처 (010-0000-0000)" value={ct.phone} onChange={(e) => { setCt({ ...ct, phone: e.target.value }); setSaved(false); }} className={`${cls} flex-1`} />
+          <button onClick={() => { if (!ct.name.trim() || !/^[\d-]{9,13}$/.test(ct.phone.trim())) return alert("이름과 연락처(숫자)를 확인해 주세요."); update({ ...p, contact: { name: ct.name.trim(), phone: ct.phone.trim() } }); setSaved(true); }} className="rounded-lg bg-brand px-4 text-sm font-semibold text-white">{saved ? "저장됨 ✓" : "저장"}</button>
+        </div>
       </Card>
 
       <Card title="🏦 내 계좌">

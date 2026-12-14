@@ -72,6 +72,9 @@ function Checkout() {
     <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-[1fr_300px]">
       <form onSubmit={toPay} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold">구매하기</h1>
+        {user && (prof?.contact?.name
+          ? <button type="button" onClick={() => setF((s) => ({ ...s, name: prof.contact!.name, phone: prof.contact!.phone }))} className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">📥 내 정보 불러오기 ({prof.contact.name})</button>
+          : <p className="text-xs text-neutral-400"><Link href="/mypage" className="underline">마이페이지</Link>에 이름·연락처를 저장해 두면 불러올 수 있어요.</p>)}
         <div className="grid grid-cols-2 gap-3">
           <div><label className="mb-1 block text-sm font-medium">이름</label><input value={f.name} onChange={(e) => set("name", e.target.value)} className={cls} /></div>
           <div><label className="mb-1 block text-sm font-medium">연락처</label><input value={f.phone} onChange={(e) => set("phone", e.target.value)} className={cls} placeholder="010-0000-0000" /></div>
