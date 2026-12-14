@@ -10,6 +10,7 @@ import { updateStatus } from "@/lib/store";
 import { useRuntime } from "@/lib/useRuntime";
 import { useQuery } from "@/lib/useQuery";
 import { BuyChatButtons } from "@/components/BuyChatButtons";
+import { StatusStamp } from "@/components/StatusStamp";
 
 export default function ProductPage() {
   return <Suspense fallback={null}><Product /></Suspense>;
@@ -45,9 +46,12 @@ function Product() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          {p.images.length ? p.images.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt={p.title} className="w-full rounded-xl bg-white object-cover" />
+          {p.images.length ? p.images.map((src, i) => (
+            <div key={src} className="relative overflow-hidden rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={p.title} className="w-full bg-white object-cover" />
+              {i === 0 && <StatusStamp status={p.status} big />}
+            </div>
           )) : <div className="flex aspect-square items-center justify-center rounded-xl bg-neutral-200 text-neutral-500">사진 없음</div>}
         </div>
 

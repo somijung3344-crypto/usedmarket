@@ -3,12 +3,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { allProducts, getSeller } from "@/lib/store";
-import { CATEGORIES, STATUS_LABEL, formatPrice } from "@/lib/constants";
+import { CATEGORIES, formatPrice } from "@/lib/constants";
 import { riskForProduct } from "@/lib/risk";
 import { useRuntime } from "@/lib/useRuntime";
 import { useQuery } from "@/lib/useQuery";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Shortcuts } from "@/components/Shortcuts";
+import { StatusStamp } from "@/components/StatusStamp";
 
 export default function HomePage() {
   return <Suspense fallback={null}><Home /></Suspense>;
@@ -17,7 +18,7 @@ export default function HomePage() {
 function Home() {
   useRuntime();
   const searchParams = useQuery();
-  let items = allProducts().filter((p) => p.status !== "sold");
+  let items = allProducts();
   if (searchParams.q) items = items.filter((p) => p.title.toLowerCase().includes(searchParams.q!.toLowerCase()));
   if (searchParams.category) items = items.filter((p) => p.category === searchParams.category);
   if (searchParams.sort === "price_asc") items.sort((a, b) => a.price - b.price);
@@ -74,9 +75,7 @@ function Home() {
                     ) : (
                       <div className="flex h-full items-center justify-center text-sm text-neutral-400">사진 없음</div>
                     )}
-                    {p.status === "reserved" && (
-                      <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-xs text-white">{STATUS_LABEL[p.status]}</span>
-                    )}
+                    <StatusStamp status={p.status} />
                     {risk && risk.level !== "낮음" && <span className="absolute right-2 top-2"><RiskBadge level={risk.level} /></span>}
                   </div>
                   <div className="p-3">

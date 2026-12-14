@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useWish, toggleWish } from "@/lib/wish";
 import { getProduct } from "@/lib/store";
-import { formatPrice, STATUS_LABEL } from "@/lib/constants";
+import { formatPrice } from "@/lib/constants";
 import { useUser } from "@/lib/auth";
+import { StatusStamp } from "@/components/StatusStamp";
 import { useRuntime } from "@/lib/useRuntime";
 
 export default function Wishlist() {
@@ -30,7 +31,7 @@ export default function Wishlist() {
                   <div className="relative aspect-square bg-neutral-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p?.images[0] && <img src={p.images[0]} alt={w.title} className="h-full w-full object-cover" />}
-                    {p?.status === "sold" && <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-xs text-white">{STATUS_LABEL.sold}</span>}
+                    {p && <StatusStamp status={p.status} />}
                   </div>
                   <div className="p-3"><p className="truncate text-sm">{p?.title ?? w.title}</p><p className="font-bold">{formatPrice(p?.price ?? w.price)}</p></div>
                 </Link>
