@@ -43,7 +43,7 @@ function getEmbedder(onProgress: (m: string) => void): Embed {
 
 // CLIP 이미지 코사인 유사도는 비슷하지 않은 물건도 0.8 이상으로 나오는 경우가 많아, 0.82~1.0 구간을 0~100%로 늘려 보여 줍니다.
 const toPercent = (cos: number) => Math.max(0, Math.min(100, Math.round(((cos - 0.82) / 0.18) * 100)));
-const tier = (pct: number) => (pct >= 80 ? "매우 비슷" : pct >= 55 ? "비슷" : "조금 비슷");
+const tier = (pct: number) => (pct >= 80 ? "매우 비슷" : pct >= 55 ? "비슷" : pct >= 40 ? "조금 비슷" : "비슷하지 않음");
 
 const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0);
 
