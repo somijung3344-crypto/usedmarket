@@ -9,8 +9,8 @@ export function AuthNav() {
   if (!ready) return null;
   return user ? (
     <>
-      <Link href="/mypage/listings" className={pill}>📦 내 글</Link>
-      <Link href="/mypage" className={pill}>👤 {user.nickname}</Link>
+      <Link href="/mypage/listings" className={pill}>내 글</Link>
+      <Link href="/mypage" className={pill}>{user.nickname}</Link>
     </>
   ) : <Link href="/login" className={pill}>로그인</Link>;
 }

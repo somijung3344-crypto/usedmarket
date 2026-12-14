@@ -218,9 +218,24 @@ for (mid, factor, sid) in [("iphone14pro", 0.42, "x1"), ("macbookm1", 0.45, "x1"
         "seller_id": sid, "images": [f"/seed/{iid}.png"],
     })
 
+# 판매자별 과거 판매 완료 내역 (판매자 정보 화면용). 기존 데이터가 바뀌지 않도록 별도 난수를 씁니다.
+hist_rng = random.Random(2026)
+sold_history = []
+for s in sellers[:20]:
+    for k in range(hist_rng.randint(2, 7)):
+        m = hist_rng.choice(MODELS)
+        cond = hist_rng.choices(list(COND), [0.1, 0.38, 0.4, 0.12])[0]
+        days = hist_rng.randint(7, 300)
+        sold_history.append({
+            "id": f"h_{s['id']}_{k}", "seller_id": s["id"], "model_id": m[0], "title": m[1], "category": m[2],
+            "price": int(round(m[4] * COND[cond] * hist_rng.uniform(0.88, 1.08), -3)), "condition": cond,
+            "sold_at": (NOW - dt.timedelta(days=days)).strftime("%Y-%m-%d"),
+        })
+sold_history.sort(key=lambda h: h["sold_at"], reverse=True)
+
 products.sort(key=lambda p: p["created_at"], reverse=True)
 models = [{"id": m[0], "name": m[1], "category": m[2], "keywords": m[6], "base": m[4]} for m in MODELS]
-json.dump({"models": models, "sellers": sellers, "products": products, "transactions": transactions,
+json.dump({"models": models, "sellers": sellers, "products": products, "transactions": transactions, "sold_history": sold_history,
            "blacklist": {"accounts": ["110-123-456789", "3333-01-1234567"], "phones": ["010-9999-0000"], "keywords_ids": ["deal"]}},
           open("data/seed.json", "w"), ensure_ascii=False, indent=1)
 print(len(products), "products,", len(transactions), "transactions")

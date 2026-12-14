@@ -3,10 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/mypage", label: "👤 내 정보" },
-  { href: "/mypage/history", label: "🧾 거래 기록" },
-  { href: "/mypage/wishlist", label: "♥ 찜 목록" },
-  { href: "/mypage/listings", label: "📦 내 게시글" },
+  { href: "/mypage", label: "내 정보" },
+  { href: "/mypage/history", label: "거래 기록" },
+  { href: "/mypage/wishlist", label: "찜 목록" },
+  { href: "/mypage/listings", label: "내 게시글" },
 ];
 
 export default function MyLayout({ children }: { children: React.ReactNode }) {

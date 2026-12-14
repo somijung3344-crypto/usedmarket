@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { withBase } from "@/lib/base";
+import { Icon } from "@/components/Icon";
 
 type Item = { id: string; title: string; price: number; image: string; modelId: string | null };
 type Hit = Item & { score: number };
@@ -97,7 +98,7 @@ export default function ImageSearch({ items }: { items: Item[] }) {
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           <button disabled={busy} onClick={() => fileRef.current?.click()} className="rounded-xl bg-brand px-6 py-3 font-semibold text-white disabled:opacity-60">
-            📷 사진 선택하기
+            <Icon name="camera" className="mr-2 inline-block h-5 w-5 align-[-4px]" />사진 선택하기
           </button>
           {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="검색 사진" className="h-24 w-24 rounded-lg object-cover ring-1 ring-neutral-200" />}
           <div className="text-sm text-neutral-600">{busy ? status || "분석 중..." : "휴대폰, 노트북, 신발, 가구 등 상품 사진을 올려 보세요."}</div>

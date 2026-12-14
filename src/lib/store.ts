@@ -1,4 +1,4 @@
-import type { Product, Seed, Seller } from "./types";
+import type { Product, Seed, Seller, SoldRecord } from "./types";
 import { withBase } from "./base";
 import { addOrder, currentUser } from "./auth";
 import { supabase } from "./supabase";
@@ -59,6 +59,17 @@ export function allProducts(): Product[] {
 }
 export function getProduct(id: string) { return allProducts().find((p) => p.id === id) ?? null; }
 export function getSeller(id: string): Seller | null { return seed.sellers.find((s) => s.id === id) ?? cloudSellers.get(id) ?? null; }
+/** 판매자 정보 화면용: 지금 판매 중인 상품 + 예전에 판매 완료한 내역(최신순). */
+export function getSellerActivity(sellerId: string): { active: Product[]; sold: SoldRecord[] } {
+  const mine = allProducts().filter((p) => p.seller_id === sellerId);
+  const active = mine.filter((p) => p.status !== "sold");
+  const fromPosts: SoldRecord[] = mine.filter((p) => p.status === "sold").map((p) => ({
+    id: p.id, seller_id: sellerId, model_id: p.model_id, title: p.title, category: p.category, price: p.price,
+    condition: p.condition, sold_at: p.created_at.slice(0, 10), product_id: p.id, image: p.images[0],
+  }));
+  const past = (seed.sold_history ?? []).filter((h) => h.seller_id === sellerId);
+  return { active, sold: [...fromPosts, ...past].sort((a, b) => b.sold_at.localeCompare(a.sold_at)) };
+}
 export function getModel(id: string | null | undefined) { return seed.models.find((m) => m.id === id) ?? null; }
 
 export const isMine = (p: { seller_id: string }) => { const u = currentUser(); return !!u && p.seller_id === u.id; };

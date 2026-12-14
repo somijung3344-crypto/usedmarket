@@ -15,10 +15,12 @@ export type Product = {
   images: string[];
 };
 export type Transaction = { model_id: string; price: number; condition: string; sold_at: string };
+export type SoldRecord = { id: string; seller_id: string; model_id: string | null; title: string; category: string; price: number; condition: string; sold_at: string; product_id?: string; image?: string };
 export type Seed = {
   models: Model[];
   sellers: Seller[];
   products: Product[];
   transactions: Transaction[];
+  sold_history?: SoldRecord[];
   blacklist: { accounts: string[]; phones: string[]; keywords_ids: string[] };
 };

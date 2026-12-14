@@ -5,6 +5,7 @@ import Link from "next/link";
 import { load, currentPrice, minBid, isEnded, placeBid, fmtLeft, imgSrc } from "@/lib/auction";
 import { useTick } from "@/lib/useTick";
 import { useQuery } from "@/lib/useQuery";
+import { Icon } from "@/components/Icon";
 
 export default function AuctionViewPage() {
   return <Suspense fallback={null}><View /></Suspense>;
@@ -45,7 +46,7 @@ function View() {
             <div className="rounded-xl bg-neutral-100 p-3"><p className="text-xs text-neutral-500">입찰 횟수</p><p className="font-bold">{a.bids.length}회</p></div>
           </div>
           {ended ? (
-            <p className="rounded-xl bg-neutral-100 p-4 text-center font-semibold">{winner ? `🏆 ${winner.user}님이 ${winner.amount.toLocaleString("ko-KR")}원에 낙찰` : "입찰 없이 종료됐어요."}</p>
+            <p className="rounded-xl bg-neutral-100 p-4 text-center font-semibold">{winner ? `${winner.user}님이 ${winner.amount.toLocaleString("ko-KR")}원에 낙찰` : "입찰 없이 종료됐어요."}</p>
           ) : mine ? (
             <p className="rounded-xl bg-neutral-100 p-4 text-center text-sm text-neutral-600">내가 등록한 경매예요. 입찰은 다른 사용자만 할 수 있어요.</p>
           ) : (
@@ -66,7 +67,7 @@ function View() {
             <ul className="max-h-64 divide-y overflow-y-auto text-sm">
               {a.bids.slice().reverse().map((b, i) => (
                 <li key={b.at + b.user + i} className="flex justify-between py-2">
-                  <span>{i === 0 && "👑 "}{b.user}</span>
+                  <span>{i === 0 && <Icon name="crown" className="mr-1 inline-block h-3.5 w-3.5 align-[-2px] text-amber-500" />}{b.user}</span>
                   <span className="font-medium">{b.amount.toLocaleString("ko-KR")}원 <span className="ml-2 text-xs text-neutral-400">{new Date(b.at).toTimeString().slice(0, 8)}</span></span>
                 </li>
               ))}

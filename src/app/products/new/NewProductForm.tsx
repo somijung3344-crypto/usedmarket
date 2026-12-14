@@ -8,6 +8,7 @@ import { useUser } from "@/lib/auth";
 import { matchModel, recommend } from "@/lib/pricing";
 import { assessRisk } from "@/lib/risk";
 import { useRuntime } from "@/lib/useRuntime";
+import { Icon } from "@/components/Icon";
 
 type Rec = {
   model: { id: string; name: string } | null; low: number; mid: number; high: number; count: number;
@@ -95,7 +96,7 @@ export default function NewProductForm({ categories, conditions }: { categories:
 
   if (ready && !user) return (
     <div className="mx-auto max-w-md space-y-3 rounded-2xl bg-white p-8 text-center shadow-sm">
-      <p className="text-3xl">🔒</p><p className="font-semibold">상품을 올리려면 로그인이 필요해요.</p>
+      <Icon name="lock" className="mx-auto block h-8 w-8 text-neutral-500" /><p className="font-semibold">상품을 올리려면 로그인이 필요해요.</p>
       <Link href="/login" className="block rounded-lg bg-brand py-2.5 font-semibold text-white">로그인 / 회원가입</Link>
     </div>
   );
@@ -145,7 +146,7 @@ export default function NewProductForm({ categories, conditions }: { categories:
 
       <aside className="space-y-4">
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-orange-100">
-          <h2 className="mb-3 flex items-center gap-2 font-bold">💡 AI 적정가 추천</h2>
+          <h2 className="mb-3 flex items-center gap-2 font-bold"><Icon name="bulb" className="h-5 w-5 text-brand" />AI 적정가 추천</h2>
           {!rec ? (
             <p className="text-sm text-neutral-400">제목을 입력하면 추천 가격이 나타나요.</p>
           ) : !rec.model ? (
@@ -168,7 +169,7 @@ export default function NewProductForm({ categories, conditions }: { categories:
         </section>
 
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-neutral-100">
-          <h2 className="mb-3 font-bold">🛡️ 게시글 위험 점검</h2>
+          <h2 className="mb-3 font-bold"><Icon name="shield" className="mr-1.5 inline-block h-4 w-4 align-[-3px]" />게시글 위험 점검</h2>
           {!risk ? (
             <p className="text-sm text-neutral-400">작성 내용을 자동으로 점검해요.</p>
           ) : risk.reasons.length === 0 ? (

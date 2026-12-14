@@ -11,7 +11,7 @@ export default function AuctionList() {
     <div className="space-y-5">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-2xl font-bold">🔨 실시간 경매</h1>
+          <h1 className="text-2xl font-bold">실시간 경매</h1>
           <p className="text-sm text-neutral-500">경매 전용 상품이에요. 입찰하면 최고가가 바로 갱신되고 입찰 내역은 모두 공개돼요. (데모: 일부 입찰은 시뮬레이션)</p>
         </div>
         <Link href="/auction/new" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">경매 등록</Link>

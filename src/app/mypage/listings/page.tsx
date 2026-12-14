@@ -37,7 +37,7 @@ export default function MyListings() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">📦 내 게시글 ({all.length})</h1>
+        <h1 className="text-xl font-bold">내 게시글 ({all.length})</h1>
         <Link href="/mypage" className="text-sm text-neutral-500 underline">마이페이지</Link>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">

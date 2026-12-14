@@ -20,7 +20,7 @@ export default function History() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-bold">🧾 거래 기록</h1>
+      <h1 className="text-xl font-bold">거래 기록</h1>
       <div className="grid grid-cols-2 gap-3 text-center">
         <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-xs text-neutral-500">구매 {cnt("buy")}건</p><p className="text-lg font-extrabold">{formatPrice(sum("buy"))}</p></div>
         <div className="rounded-2xl bg-white p-4 shadow-sm"><p className="text-xs text-neutral-500">판매 {cnt("sell")}건</p><p className="text-lg font-extrabold text-brand">{formatPrice(sum("sell"))}</p></div>

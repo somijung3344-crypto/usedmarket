@@ -20,7 +20,7 @@ export default function Wishlist() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-bold">♥ 찜 목록 ({list.length})</h1>
+      <h1 className="text-xl font-bold">찜 목록 ({list.length})</h1>
       {list.length === 0 ? <p className="rounded-2xl bg-white py-16 text-center text-sm text-neutral-400">찜한 상품이 없어요. 상품 상세에서 ♡ 를 눌러 보세요.</p> : (
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {list.map((w) => {

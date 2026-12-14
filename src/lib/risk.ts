@@ -59,6 +59,14 @@ export function assessRisk(input: RiskInput): RiskResult {
   return { score, level: score >= 50 ? "높음" : score >= 25 ? "주의" : "낮음", reasons, marketMid };
 }
 
+/** 누가 봐도 위험한 글(점수 90 이상)의 기준. 애매한 '주의' 단계는 포함하지 않습니다. */
+export const DANGER_SCORE = 90;
+export const TRUST_UNKNOWN = "신뢰도 알 수 없음";
+/** 판매자가 올린 글 중 확실히 위험한 글이 하나라도 있으면 그 판매자의 신뢰도는 알 수 없음으로 표시합니다. */
+export function sellerTrustUnknown(sellerId: string): boolean {
+  return allProducts().some((p) => p.seller_id === sellerId && p.status !== "sold" && (riskForProduct(p.id)?.score ?? 0) >= DANGER_SCORE);
+}
+
 export function riskForProduct(id: string): RiskResult | null {
   const p = allProducts().find((x) => x.id === id);
   if (!p) return null;

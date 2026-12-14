@@ -10,6 +10,7 @@ import { useQuery } from "@/lib/useQuery";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Shortcuts } from "@/components/Shortcuts";
 import { StatusStamp } from "@/components/StatusStamp";
+import { Icon } from "@/components/Icon";
 
 export default function HomePage() {
   return <Suspense fallback={null}><Home /></Suspense>;
@@ -33,8 +34,8 @@ function Home() {
         <h1 className="text-2xl font-extrabold sm:text-3xl">AI와 통계를 활용한 중고거래</h1>
         <p className="mt-2 text-sm text-orange-50">적정가 추천 · 사진으로 비슷한 상품 찾기 · 사기 위험 알림 · 시세 그래프</p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <Link href="/search" className="rounded-full bg-white px-4 py-2 font-semibold text-brand">📷 사진으로 찾기</Link>
-          <Link href="/market" className="rounded-full bg-white/20 px-4 py-2 font-semibold">📈 시세 분석</Link>
+          <Link href="/search" className="rounded-full bg-white px-4 py-2 font-semibold text-brand"><Icon name="camera" className="mr-1.5 inline-block h-4 w-4 align-[-3px]" />사진으로 찾기</Link>
+          <Link href="/market" className="rounded-full bg-white/20 px-4 py-2 font-semibold"><Icon name="trend" className="mr-1.5 inline-block h-4 w-4 align-[-3px]" />시세 분석</Link>
         </div>
       </section>
 

@@ -36,11 +36,11 @@ export default function MyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between rounded-2xl bg-white p-5 shadow-sm">
-        <div><h1 className="text-xl font-bold">👤 {user.nickname}</h1><p className="text-sm text-neutral-500">{user.email}</p></div>
+        <div><h1 className="text-xl font-bold">{user.nickname}</h1><p className="text-sm text-neutral-500">{user.email}</p></div>
         <button onClick={() => { logout(); router.push("/"); }} className="rounded-lg border px-3 py-1.5 text-sm">로그아웃</button>
       </div>
 
-      <Card title="🧾 거래 내역">
+      <Card title="거래 내역">
         <div className="grid grid-cols-2 rounded-lg bg-neutral-100 p-1 text-sm font-medium">
           {(["buy", "sell"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-md py-2 ${tab === t ? "bg-white shadow-sm" : "text-neutral-500"}`}>{t === "buy" ? "구매한 물품" : "판매한 물품"}</button>)}
         </div>
@@ -60,7 +60,7 @@ export default function MyPage() {
           ))}
       </Card>
 
-      <Card title="📇 구매자 기본 정보">
+      <Card title="구매자 기본 정보">
         <p className="text-xs text-neutral-500">구매하기 화면에서 "불러오기" 버튼으로 한 번에 채울 수 있어요.</p>
         <div className="flex flex-wrap gap-2">
           <input placeholder="이름" value={ct.name} onChange={(e) => { setCt({ ...ct, name: e.target.value }); setSaved(false); }} className={`${cls} w-32`} />
@@ -69,7 +69,7 @@ export default function MyPage() {
         </div>
       </Card>
 
-      <Card title="🏦 내 계좌">
+      <Card title="내 계좌">
         {p.accounts.map((a) => (
           <div key={a.id} className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-sm">
             <span>{a.bank} {a.number} ({a.holder})</span>
@@ -84,7 +84,7 @@ export default function MyPage() {
         </div>
       </Card>
 
-      <Card title="📍 내 지역">
+      <Card title="내 지역">
         {p.regions.map((r) => (
           <div key={r.id} className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-sm">
             <span><b>{r.label}</b> · {r.value}</span>
@@ -98,7 +98,7 @@ export default function MyPage() {
         </div>
       </Card>
 
-      <Card title="🏪 반값택배 수령 편의점">
+      <Card title="반값택배 수령 편의점">
         {p.stores.map((s) => (
           <div key={s.id} className="flex items-center justify-between rounded-lg bg-neutral-50 px-3 py-2 text-sm">
             <span><b>{s.label}</b> · {s.brand} {s.branch}</span>
