@@ -18,7 +18,7 @@ export const CONDITIONS: Record<string, string> = {
 export const STATUS_LABEL: Record<string, string> = {
   available: "판매중",
   reserved: "예약중",
-  sold: "거래완료",
+  sold: "판매완료",
 };
 
 export function formatPrice(n: number) {

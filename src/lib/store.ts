@@ -17,8 +17,23 @@ function readRuntime(): Product[] {
 function writeRuntime(v: Product[]) { sessionStorage.setItem(KEY, JSON.stringify(v)); }
 
 export function getSeed() { return seed; }
+
+// 데모 결제로 판매완료 처리된 기본 상품 id (이 탭에서만 유지)
+const SOLD_KEY = "usedmarket-sold";
+function readSold(): string[] {
+  if (!enabled || typeof window === "undefined") return [];
+  try { return JSON.parse(sessionStorage.getItem(SOLD_KEY) || "[]"); } catch { return []; }
+}
+/** 결제 완료 시 호출: 내가 올린 상품이든 기본 상품이든 '판매완료'로 바꿉니다. */
+export function markSold(id: string) {
+  if (updateStatus(id, "sold")) return;
+  sessionStorage.setItem(SOLD_KEY, JSON.stringify([...new Set([...readSold(), id])]));
+}
+
 export function allProducts(): Product[] {
+  const sold = readSold();
   return [...readRuntime(), ...seed.products]
+    .map((p) => (sold.includes(p.id) ? { ...p, status: "sold" } : p))
     .map((p) => ({ ...p, images: p.images.map((i) => (i.startsWith("data:") ? i : withBase(i))) }))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
