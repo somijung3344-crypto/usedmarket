@@ -43,3 +43,20 @@ export function myListingsToday() {
   const today = new Date().toISOString().slice(0, 10);
   return readRuntime().filter((p) => p.created_at.startsWith(today)).length;
 }
+
+// 내 게시글 관리 (데모: 이 탭에서 등록한 상품 = 내 상품). Supabase 연결 시 seller_id = 로그인 사용자 조건으로 교체.
+export function myProducts(): Product[] {
+  return readRuntime();
+}
+export function updateProduct(id: string, patch: Partial<Pick<Product, "title" | "price" | "description" | "status">>) {
+  const rt = readRuntime();
+  const i = rt.findIndex((p) => p.id === id);
+  if (i < 0) return false;
+  rt[i] = { ...rt[i], ...patch };
+  if (patch.status === "sold") addOrder({ role: "sell", productId: id, title: rt[i].title, price: rt[i].price });
+  writeRuntime(rt);
+  return true;
+}
+export function deleteProduct(id: string) {
+  writeRuntime(readRuntime().filter((p) => p.id !== id));
+}
